@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeonui History Explorer Chatbot</title>
+<meta name="description" content="A simple chatbot that teaches the history of Jeonui-myeon, Sejong City, with short quizzes. No login and no personal data.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif;background:#e6f2d3;color:#26331f;min-height:100vh;display:flex;flex-direction:column}
+  header{background:#fffdf3;border-bottom:3px solid #d9e8c4;padding:12px 16px;position:sticky;top:0}
+  header h1{margin:0;font-size:19px;color:#3f7d2a}
+  header p{margin:4px 0 0;font-size:12px;color:#6b6b5a}
+  #chat{flex:1;overflow-y:auto;padding:16px;max-width:680px;width:100%;margin:0 auto}
+  .msg{max-width:88%;padding:10px 14px;border-radius:18px;margin:8px 0;line-height:1.6;font-size:15px;white-space:pre-line}
+  .bot{background:#fffef8;box-shadow:0 3px 0 #d9c9a0;border-bottom-left-radius:4px}
+  .me{background:#3f7d2a;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+  .choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+  .choices button{background:#fff;border:2px solid #9fc98a;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:#2e5e1f;cursor:pointer}
+  .choices button:disabled{opacity:.5;cursor:default}
+  .choices button.right{background:#e8f5e9;border-color:#2e7d32}
+  .choices button.wrong{background:#fdecea;border-color:#c62828}
+  .score{font-size:13px;font-weight:700;color:#2e5e1f;text-align:center;padding:8px}
+  footer{font-size:12px;color:#6b6b5a;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧭 Jeonui History Explorer Chatbot</h1>
+  <p>Learn about the history of Jeonui-myeon, Sejong City. Pick a place, read, then take a short quiz.</p>
+</header>
+
+<main id="chat" aria-live="polite"></main>
+<div class="score" id="scoreLine">Score: 0</div>
+<footer>Jeonui History Explorer · Made by the Jeonui Elementary School history club (Jeonui Yeokbalsang)</footer>
+
+<script>
+const PLACES = [
+  { key:"hyanggyo", name:"Jeonui Hyanggyo (Confucian School)",
+    info:"Jeonui Hyanggyo was a school where local scholars studied Confucian learning. It was first built in 1416 (the 16th year of King Taejong). It burned during the Imjin War and was rebuilt in 1684. It is designated as a Sejong City Monument.",
+    quizzes:[
+      { q:"When was Jeonui Hyanggyo first built?", opts:["1416","1592","1684"], answer:0 },
+      { q:"What happened to it during the Imjin War?", opts:["It burned down","It sank into the sea","It was never built"], answer:0 },
+      { q:"What designation does it have?", opts:["Sejong City Monument","National Treasure","World Heritage Site"], answer:0 } ] },
+  { key:"manse", name:"Jeonui Manse Road (Jeonui Market)",
+    info:"On March 13, 1919, people at Jeonui Market joined the March 1st Independence Movement and shouted for freedom.",
+    quizzes:[
+      { q:"What date was the independence march at Jeonui Market?", opts:["March 1, 1919","March 13, 1919","August 15, 1945"], answer:1 },
+      { q:"Where did the march take place?", opts:["Jeonui Market","Sejong City Hall","Jochiwon Station Square"], answer:0 } ] },
+  { key:"station", name:"Jeonui Station",
+    info:"Jeonui Station is on this exploration route. Look around the streets and imagine what the old market looked like.",
+    quizzes:[
+      { q:"What is the main theme of this exploration?", opts:["The history heritage of Jeonui-myeon","Sea life","Space science"], answer:0 } ] },
+  { key:"fountain", name:"King's Water Fountain (Wang-ui Mul)",
+    info:"'King's Water' is the name of a spring at Jeonui Choosu. The Veritable Records of King Sejong (Sejong Sillok) records in 1444 (the 26th year of King Sejong) that the spring was used to treat eye disease.",
+    quizzes:[
+      { q:"What is the name of the spring linked to this fountain?", opts:["Jeonui Choosu (King's Water)","A Baekje royal well","A Joseon royal tomb spring"], answer:0 },
+      { q:"In which year is the spring recorded in the Sejong Sillok?", opts:["1444","1592","1684"], answer:0 } ] },
+  { key:"zelkova", name:"Jeonui Elementary School Zelkova Tree",
+    info:"This zelkova tree stands on the grounds of Jeonui Elementary School. Its age is still being checked.",
+    quizzes:[
+      { q:"Where is this zelkova tree?", opts:["Jeonui Elementary School","Unju Fortress","Gaemi Pass"], answer:0 } ] },
+  { key:"unju", name:"Unju Fortress (Bonus)",
+    info:"Unju Fortress is a large mountain fortress built along the ridges of Unju Mountain, about 460 m above sea level, the highest peak in Sejong City. Its wall is about 3.1 km long (3,098 to 3,210 m). Remains include a gate site, building sites, a well site, and a round platform on the summit, which is thought to be an altar. It is designated as a Sejong City Monument (No. 1).",
+    quizzes:[
+      { q:"About how long is the Unju Fortress wall?", opts:["About 3.1 km (3,098 to 3,210 m)","About 310 m","About 31 km"], answer:0 },
+      { q:"What is the round platform near the summit thought to be?", opts:["An altar","A well","A gate"], answer:0 },
+      { q:"What is the Sejong City Monument number of Unju Fortress?", opts:["No. 1","No. 46","No. 10"], answer:0 } ] },
+  { key:"gaemi", name:"Gaemi Pass (Bonus)",
+    info:"Gaemi Pass was a battle site during the Korean War. From July 9 to 11, 1950, the US 24th Division's 21st Regiment slowed the advance of North Korean forces here. There is a memorial monument.",
+    quizzes:[
+      { q:"When was the battle at Gaemi Pass?", opts:["March 1919","July 1950","August 1945"], answer:1 },
+      { q:"Which unit fought here?", opts:["US 24th Division, 21st Regiment","A Japanese unit","A Goryeo army"], answer:0 },
+      { q:"What did the troops do at Gaemi Pass?", opts:["Slowed the North Korean advance","Stopped a Japanese landing","Trained independence fighters"], answer:0 } ] }
+];
+
+const chat = document.getElementById('chat');
+const scoreLine = document.getElementById('scoreLine');
+let score = 0;
+
+function addMsg(text, who){
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+function addChoices(labels, onPick){
+  const box = document.createElement('div');
+  box.className = 'choices';
+  labels.forEach((label, i) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => {
+      box.querySelectorAll('button').forEach(x => x.disabled = true);
+      onPick(i, b, box);
+    };
+    box.appendChild(b);
+  });
+  chat.appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+  return box;
+}
+
+function showMenu(){
+  addMsg('Hello! Which place would you like to explore?', 'bot');
+  addChoices(PLACES.map(p => p.name), (i) => startPlace(PLACES[i]));
+}
+
+function startPlace(place){
+  addMsg(place.name, 'me');
+  addMsg(place.info, 'bot');
+  askQuiz(place, 0);
+}
+
+function askQuiz(place, idx){
+  if (idx >= place.quizzes.length){
+    addMsg('Great job! Choose another place to explore.', 'bot');
+    showMenu();
+    return;
+  }
+  const quiz = place.quizzes[idx];
+  addMsg('Quiz ' + (idx + 1) + ' of ' + place.quizzes.length + ': ' + quiz.q, 'bot');
+  addChoices(quiz.opts, (i, btn, box) => {
+    const buttons = box.querySelectorAll('button');
+    buttons[i].classList.add(i === quiz.answer ? 'right' : 'wrong');
+    buttons[quiz.answer].classList.add('right');
+    if (i === quiz.answer){
+      score++;
+      addMsg('Correct!', 'bot');
+    } else {
+      addMsg('Not quite. The answer is ' + (quiz.answer + 1) + '.', 'bot');
+    }
+    scoreLine.textContent = 'Score: ' + score;
+    setTimeout(() => askQuiz(place, idx + 1), 600);
+  });
+}
+
+addMsg('Welcome to the Jeonui History Explorer! Tap a place below to learn about it and try a quiz.', 'bot');
+showMenu();
+</script>
+</body>
+</html>
