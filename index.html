@@ -56,6 +56,8 @@
   .knocktxt{position:absolute;left:50%;top:-54px;transform:translateX(-50%);background:#fffef8;border-radius:16px;padding:6px 14px;font-weight:900;color:var(--wood);box-shadow:0 3px 0 #d9c9a0;opacity:0;transition:opacity .25s;white-space:nowrap;pointer-events:none}
   .knocktxt.show{opacity:1}
   .doorhint{margin-top:34px;font-size:13px;color:var(--muted);text-align:center}
+  .maker{margin-top:18px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6}
+  .cardimg{width:100%;border-radius:14px;margin:8px 0;display:block;border:2px solid #d9e8c4}
 
   /* ===== 지도 화면 ===== */
   #app{display:none}
@@ -118,6 +120,7 @@
     </div>
   </div>
   <p class="doorhint">문을 두드리거나 문고리를 눌러 보세요</p>
+  <p class="maker">만든사람: 교육부 역사심화동아리 전의초 전의역발상</p>
 </section>
 
 <section id="app">
@@ -129,6 +132,7 @@
       <div class="panel hidden" id="panel">
         <h2 id="pTitle"></h2>
         <p id="pIntro"></p>
+        <div id="pCards"></div>
         <p id="pFacts"></p>
         <p class="src" id="pSrc"></p>
         <p class="qno" id="pQno"></p>
@@ -215,13 +219,14 @@ const PLACES = [
       { q:"비암사에서 발견된 '계유명 전씨 아미타불비상'은 어디에 보관되어 있을까요?", opts:["국립청주박물관","국립중앙박물관","세종시립민속박물관"], answer:0 },
       { q:"극락보전의 닫집은 언제 복원되었을까요?", opts:["1657년","1416년","1684년"], answer:0 },
       { q:"비암사의 창건 시기에 대해 알맞은 설명은?", opts:["여러 설이 있어 확실하지 않다","1416년으로 확정되었다","1974년에 세워졌다"], answer:0 } ] },
-  { id:"unju", name:"운주산성", lat:36.677185, lng:127.229434, optional:true, intro:"산 능선을 따라 쌓은 옛 성입니다.",
+  { id:"unju", name:"운주산성", lat:36.677185, lng:127.229434, optional:true, intro:"산 능선을 따라 쌓은 옛 성입니다. 카드뉴스를 보고 퀴즈를 풀어 보세요.",
     facts:"백제 부흥운동과 관련된 설이 있지만 여러 설이 있어 추정 표현으로 전해집니다. 통일신라 축조 가능성도 제기됩니다.",
     src:"출처: 한국학중앙연구원 디지털 인문학 위키, 한국민족문화대백과사전",
+    cards:["images/unju/card-1.png","images/unju/card-2.png","images/unju/card-3.png"],
     quizzes:[
-      { q:"운주산성과 관련해 전해지는 설로 알맞은 것은?", opts:["백제 부흥운동과 관련된 설이 있다","고려 왕궁터라는 설이 확정되었다","일제강점기 감옥 터였다"], answer:0 },
-      { q:"운주산성의 축조 시기는 어떻게 전해질까요?", opts:["백제나 통일신라일 가능성이 제기된다","고려 말에 확정되었다","일제강점기에 확정되었다"], answer:0 },
-      { q:"운주산성 이야기를 전하는 가장 알맞은 표현은?", opts:["추정 표현으로 전해진다","확정된 사실이다","처음 듣는 이야기다"], answer:0 } ] },
+      { q:"운주산성의 둘레는 대략 얼마나 될까요?", opts:["약 3.1km (3,098~3,210m)","약 310m","약 31km"], answer:0 },
+      { q:"정상 부근의 원형 대지는 무엇으로 추정될까요?", opts:["제단","우물","성문"], answer:0 },
+      { q:"운주산성은 세종특별자치시 기념물 몇 호로 지정되었을까요?", opts:["제1호","제46호","제10호"], answer:0 } ] },
   { id:"gaemi", name:"개미고개", lat:36.658537, lng:127.222791, optional:true, intro:"한국전쟁 때 격전지였던 곳입니다. 위령비가 있습니다.",
     facts:"1950년 7월 9~11일 미 24사단 21연대가 이곳에서 북한군의 남진을 늦추는 지연전을 벌였습니다.",
     src:"출처: 프레시안 보도 (https://pressian.com/pages/articles/243881)",
@@ -340,6 +345,15 @@ function openPlace(id){
   document.getElementById('panel').classList.remove('hidden');
   document.getElementById('pTitle').textContent = p.name + (p.optional ? ' (보너스)' : '');
   document.getElementById('pIntro').textContent = p.intro;
+  const cardBox = document.getElementById('pCards');
+  cardBox.innerHTML = '';
+  (p.cards || []).forEach(src => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = p.name + ' 카드뉴스';
+    img.className = 'cardimg';
+    cardBox.appendChild(img);
+  });
   document.getElementById('pFacts').textContent = p.facts;
   document.getElementById('pSrc').textContent = p.src;
   if (p.start){
