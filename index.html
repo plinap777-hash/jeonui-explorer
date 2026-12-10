@@ -91,6 +91,10 @@
   .next{margin-top:10px;background:var(--green);color:#fff;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;font-size:14px;font-weight:800;box-shadow:0 4px 0 var(--dark)}
   .progress{font-size:13px;color:var(--muted);margin-top:12px;font-weight:700}
   .badge{margin-top:12px;padding:14px;border:3px dashed #e0b24a;border-radius:20px;background:#fff8df;text-align:center}
+  .mlabel{font-size:13px;font-weight:700;color:var(--green);margin:10px 0 4px}
+  .mnote{font-size:13px;color:var(--muted)}
+  #pMedia audio{width:100%}
+  #pMedia video{width:100%;border-radius:14px;margin-top:4px}
   footer{text-align:center;font-size:12px;color:var(--muted);padding:14px}
 </style>
 </head>
@@ -135,6 +139,7 @@
         <div id="pCards"></div>
         <p id="pFacts"></p>
         <p class="src" id="pSrc"></p>
+        <div id="pMedia"></div>
         <p class="qno" id="pQno"></p>
         <div class="opts" id="pOpts"></div>
         <div class="feedback" id="pFeedback"></div>
@@ -144,7 +149,7 @@
 
     <aside>
       <h3>탐험 장소</h3>
-      <p class="note"><b>탐험 순서</b>: 전의향교 → 전의 만세거리 → 전의역 → 전의 왕의 물 분수 → 전의초 느티나무<br>필수 5곳을 마치면 보너스 탐험(전의초수, 비암사, 운주산성, 개미고개)을 고를 수 있어요.</p>
+      <p class="note"><b>탐험 순서</b>: 전의향교 → 전의 만세거리 → 전의역 → 전의 왕의 물 분수 → 전의초 느티나무 → 민속씨름장<br>필수 6곳을 마치면 보너스 탐험(전의초수, 비암사, 운주산성, 개미고개)을 고를 수 있어요.</p>
       <div id="placeList"></div>
       <div class="progress" id="progressText"></div>
       <div id="finishBox" class="hidden" style="margin-top:12px">
@@ -168,43 +173,50 @@
 // lat/lng: 실제 좌표. null이면 지도에 핀을 찍지 않고 목록과 퀴즈만 씁니다.
 // labelSide: 가까운 두 장소의 라벨이 겹치지 않도록 'left' 또는 'right'.
 const PLACES = [
-  { id:"school_start", name:"전의초등학교", start:true, lat:36.682200, lng:127.200500, labelSide:"left", intro:"여기가 전의역발상 탐험을 시작하는 곳입니다. 교정의 느티나무를 보며 출발해 볼까요?",
+  { id:"school_start", name:"전의초등학교", start:true, audio:"audio/stop1.mp3", lat:36.682200, lng:127.200500, labelSide:"left", intro:"여기가 전의역발상 탐험을 시작하는 곳입니다. 교정의 느티나무를 보며 출발해 볼까요?",
     facts:"전의초등학교는 1912년 전의공립보통학교로 설립 인가를 받아 2학급으로 개교했습니다. 교목은 느티나무입니다.",
     src:"출처: 한국학중앙연구원 백과사전(전의초등학교), 주소 세종특별자치시 전의면 운주산로 1204-9", quizzes:[] },
-  { id:"jeonui_hyanggyo", name:"전의향교", lat:36.680462, lng:127.200876, labelSide:"left", intro:"전의향교에 도착했어요. 옛날 지방 유생들이 공부하던 교육 시설입니다.",
+  { id:"jeonui_hyanggyo", name:"전의향교", audio:"audio/stop2.mp3", lat:36.680462, lng:127.200876, labelSide:"left", intro:"전의향교에 도착했어요. 옛날 지방 유생들이 공부하던 교육 시설입니다.",
     facts:"전의향교는 1416년(태종 16년)에 창건되었고, 임진왜란 때 불탄 뒤 1684년에 다시 세워졌습니다. 세종특별자치시 기념물로 지정되어 있습니다.",
     src:"출처: 한국관광정보 사이트(전의향교 소개)",
     quizzes:[
       { q:"전의향교는 언제 처음 세워졌을까요?", opts:["1416년(태종 16년)","1592년(임진왜란)","1684년(숙종 10년)"], answer:0 },
       { q:"전의향교는 임진왜란 때 어떻게 되었나요?", opts:["불에 타 소실되었다","바다에 잠겼다","처음부터 세워지지 않았다"], answer:0 },
       { q:"전의향교는 어떤 지정을 받았을까요?", opts:["세종특별자치시 기념물","국가 보물","세계유산"], answer:0 } ] },
-  { id:"manse_road", name:"전의 만세거리 (전의장터)", lat:36.678827, lng:127.203324, labelSide:"right", intro:"100여 년 전 만세 소리가 울린 곳입니다.",
+  { id:"manse_road", name:"전의 만세거리 (전의장터)", audio:"audio/stop3.mp3", video:"video/manse.mp4", lat:36.678827, lng:127.203324, labelSide:"right", intro:"100여 년 전 만세 소리가 울린 곳입니다.",
     facts:"1919년 3월 13일 전의 장터에서 독립만세운동이 일어났습니다.",
     src:"출처: 프레시안 보도 (https://pressian.com/pages/articles/230881)",
     quizzes:[
       { q:"전의 장터 만세운동이 일어난 날짜는 언제일까요?", opts:["1919년 3월 1일","1919년 3월 13일","1945년 8월 15일"], answer:1 },
       { q:"이 만세운동은 어느 장소에서 일어났을까요?", opts:["전의 장터","세종시청 앞","조치원역 광장"], answer:0 },
       { q:"이 만세운동은 무엇으로 기억될까요?", opts:["전의 장터에서 일어난 3·1 독립만세운동","세종에서 마지막 만세운동","해방 후 첫 집회"], answer:0 } ] },
-  { id:"jeonui_station", name:"전의역", lat:36.678483, lng:127.203166, labelSide:"left", intro:"전의역에 도착했어요. 주변 골목을 보며 옛 장터 모습을 상상해 보세요.",
+  { id:"jeonui_station", name:"전의역", audio:"audio/stop4.mp3", lat:36.678483, lng:127.203166, labelSide:"left", intro:"전의역에 도착했어요. 주변 골목을 보며 옛 장터 모습을 상상해 보세요.",
     facts:"전의역은 이번 탐방 계획에 포함된 장소입니다.",
     src:"출처: 2026 전의 역발상 활동 계획",
     quizzes:[
       { q:"이번 탐험의 주제는 무엇일까요?", opts:["전의면의 역사 유산","바닷가 생태","우주 과학"], answer:0 },
       { q:"전의역은 탐방 코스에서 어떤 장소일까요?", opts:["탐방 코스에 포함된 장소","운주산성 입구","개미고개 전투지"], answer:0 },
       { q:"전의역 주변에서 상상해 볼 모습은 무엇일까요?", opts:["옛 장터 모습","바닷가 풍경","우주 기지"], answer:0 } ] },
-  { id:"fountain", name:"전의 왕의 물 분수", lat:36.677916, lng:127.205406, labelSide:"right", intro:"전의 왕의 물 분수 앞에 도착했어요.",
+  { id:"fountain", name:"전의 왕의 물 분수", audio:"audio/stop5.mp3", lat:36.677916, lng:127.205406, labelSide:"right", intro:"전의 왕의 물 분수 앞에 도착했어요.",
     facts:"'왕의 물'은 세종 때 눈병 치료 약수로 『세종실록』에 기록된 전의초수의 이름입니다. 분수의 조성 시기는 현장에서 확인합니다.",
     src:"출처: 세종시문화관광재단 참고자료(전의초수)",
     quizzes:[
       { q:"'왕의 물'이라는 이름은 어떤 샘에서 왔을까요?", opts:["전의초수(세종 때 약수로 기록된 샘)","백제 왕의 우물","조선 왕릉의 샘"], answer:0 },
       { q:"'왕의 물'이 『세종실록』에 기록된 해는 언제일까요?", opts:["1444년(세종 26년)","1592년(임진왜란)","1684년(숙종 10년)"], answer:0 } ] },
-  { id:"zelkova", name:"전의초 느티나무", lat:36.680082, lng:127.203209, labelSide:"right", intro:"전의초등학교 느티나무 앞에 도착했어요.",
+  { id:"zelkova", name:"전의초 느티나무", audio:"audio/stop6.mp3", lat:36.680082, lng:127.203209, labelSide:"right", intro:"전의초등학교 느티나무 앞에 도착했어요.",
     facts:"전의초등학교 교정의 느티나무입니다. 나무의 나이는 아직 확인 중입니다.",
     src:"출처: 확인 필요(학교 자료 요청)",
     quizzes:[
       { q:"이 나무에 대해 확인된 사실로 알맞은 것은?", opts:["수령이 확인되었다","전의초등학교에 있는 나무다","운주산성에 있다"], answer:1 },
       { q:"이 느티나무는 어느 장소에 있을까요?", opts:["전의초등학교","운주산성","개미고개"], answer:0 },
       { q:"이 나무의 나이는 어떻게 되어 있을까요?", opts:["아직 확인 중이다","학교 기록으로 확정되었다","100살로 확정되었다"], answer:0 } ] },
+  { id:"ssireum", name:"민속씨름장", lat:null, lng:null, audio:"audio/stop7.mp3", intro:"여기는 민속씨름장입니다. 씨름은 우리의 대표 전통 민속 경기예요.",
+    facts:"씨름은 두 선수가 서로 허리와 다리에 감은 샅바를 잡고 힘과 기술로 겨루는 전통 민속 경기입니다. 무릎 위 몸의 일부가 땅에 닿으면 승부가 납니다.",
+    src:"출처: 아시아경제 씨름 경기 설명 기사(2023) — 동아리 자료와 맞춘 뒤 수정",
+    quizzes:[
+      { q:"두 선수가 허리와 다리에 감아 맞잡는 천은 무엇일까요?", opts:["샅바","띠","고름"], answer:0 },
+      { q:"씨름에서 무릎 위 몸의 일부가 땅에 닿으면 어떻게 될까요?", opts:["승부가 난다","다시 시작한다","무승부가 된다"], answer:0 },
+      { q:"씨름은 어떤 종류의 경기일까요?", opts:["전통 민속 경기","해외 스포츠","우주 경기"], answer:0 } ] },
   { id:"chosu", name:"전의초수", lat:null, lng:null, optional:true, intro:"샘에서 나오는 물이 '왕의 물'로 불려 왔습니다. 위치는 선생님과 함께 확인하세요.",
     facts:"『세종실록』(1444년, 세종 26년)에는 세종의 안질(눈병) 치료와 관련된 기록이 있습니다. 향토문화유산 제46호로 지정되어 있습니다.",
     src:"출처: 『세종실록』, KPI뉴스",
@@ -356,6 +368,7 @@ function openPlace(id){
   });
   document.getElementById('pFacts').textContent = p.facts;
   document.getElementById('pSrc').textContent = p.src;
+  renderMedia(p);
   if (p.start){
     document.getElementById('pQno').textContent = '';
     document.getElementById('pOpts').innerHTML = '';
@@ -363,11 +376,33 @@ function openPlace(id){
     const nb = document.getElementById('pNext');
     nb.classList.remove('hidden');
     nb.textContent = '탐험 출발!';
-    nb.onclick = () => { document.getElementById('panel').classList.add('hidden'); };
+    nb.onclick = () => { document.getElementById('panel').classList.add('hidden'); document.getElementById('pMedia').innerHTML = ''; };
   } else {
     showQuestion();
   }
   document.getElementById('panel').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function renderMedia(p){
+  const media = document.getElementById('pMedia');
+  media.innerHTML = '';
+  if (p.audio){
+    const lab = document.createElement('p');
+    lab.className = 'mlabel';
+    lab.textContent = '🔊 정거장 음성 · 재생 버튼을 눌러 들어요';
+    const au = document.createElement('audio');
+    au.controls = true; au.preload = 'none'; au.src = p.audio;
+    au.onerror = () => { const n = document.createElement('p'); n.className = 'mnote'; n.textContent = '음성 파일이 아직 준비되지 않았어요.'; au.replaceWith(n); };
+    media.appendChild(lab); media.appendChild(au);
+  }
+  if (p.video){
+    const lab = document.createElement('p');
+    lab.className = 'mlabel';
+    lab.textContent = '🎬 3.13 만세운동 영상 · 재생 버튼을 눌러 보세요';
+    const vd = document.createElement('video');
+    vd.controls = true; vd.playsInline = true; vd.preload = 'metadata'; vd.src = p.video;
+    vd.onerror = () => { const n = document.createElement('p'); n.className = 'mnote'; n.textContent = '영상 파일을 불러오지 못했어요.'; vd.replaceWith(n); };
+    media.appendChild(lab); media.appendChild(vd);
+  }
 }
 function showQuestion(){
   const p = state.current, q = p.quizzes[state.qIdx];
@@ -415,6 +450,7 @@ function answer(i){
     nb.onclick = () => {
       state.visited.add(p.id);
       document.getElementById('panel').classList.add('hidden');
+      document.getElementById('pMedia').innerHTML = '';
       renderList();
     };
   }
@@ -428,6 +464,7 @@ function goHome(){
   document.getElementById('finishBox').classList.add('hidden');
   document.getElementById('badge').classList.add('hidden');
   document.getElementById('panel').classList.add('hidden');
+  document.getElementById('pMedia').innerHTML = '';
   document.getElementById('gate').classList.remove('hidden');
   doorOpened = false;
   doorEl.classList.remove('open');
