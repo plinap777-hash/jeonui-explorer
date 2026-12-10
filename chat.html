@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jeonui History Explorer Chatbot</title>
-<meta name="description" content="A simple chatbot that teaches the history of Jeonui-myeon, Sejong City, with short quizzes. No login and no personal data.">
+<title>Jeonui History Explorer Chatbot · 전의역사 탐험 챗봇</title>
+<meta name="description" content="Choose English or 한국어. A simple chatbot that teaches the history of Jeonui-myeon, Sejong City, with short quizzes. No login and no personal data.">
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif;background:#e6f2d3;color:#26331f;min-height:100vh;display:flex;flex-direction:column}
@@ -20,62 +20,128 @@
   .choices button:disabled{opacity:.5;cursor:default}
   .choices button.right{background:#e8f5e9;border-color:#2e7d32}
   .choices button.wrong{background:#fdecea;border-color:#c62828}
+  .choices button.lang{background:#3f7d2a;color:#fff;border-color:#2e5e1f}
   .score{font-size:13px;font-weight:700;color:#2e5e1f;text-align:center;padding:8px}
   footer{font-size:12px;color:#6b6b5a;text-align:center;padding:10px}
 </style>
 </head>
 <body>
 <header>
-  <h1>🧭 Jeonui History Explorer Chatbot</h1>
-  <p>Learn about the history of Jeonui-myeon, Sejong City. Pick a place, read, then take a short quiz.</p>
+  <h1>🧭 Jeonui History Explorer · 전의역사 탐험 챗봇</h1>
+  <p id="subtitle">Choose a language to begin. · 언어를 선택하면 시작합니다.</p>
 </header>
 
 <main id="chat" aria-live="polite"></main>
-<div class="score" id="scoreLine">Score: 0</div>
-<footer>Jeonui History Explorer · Made by the Jeonui Elementary School history club (Jeonui Yeokbalsang)</footer>
+<div class="score" id="scoreLine"></div>
+<footer>Jeonui History Explorer · 전의역사 탐험대 · 역발상 동아리 자료</footer>
 
 <script>
+// Every text has an English (en) and a Korean (ko) version.
+const UI = {
+  en: {
+    subtitle: "Learn about the history of Jeonui-myeon, Sejong City. Pick a place, read, then take a short quiz.",
+    welcome: "Welcome to the Jeonui History Explorer! Tap a place below to learn about it and try a quiz.",
+    menu: "Which place would you like to explore?",
+    quiz: (i, n) => `Quiz ${i} of ${n}: `,
+    correct: "Correct!",
+    wrong: (a) => `Not quite. The answer is ${a}.`,
+    done: "Great job! Choose another place to explore.",
+    score: (s) => `Score: ${s}`,
+    change: "Change language",
+    bonus: "(Bonus)"
+  },
+  ko: {
+    subtitle: "세종특별자치시 전의면의 역사 유적을 배워 보세요. 장소를 고르고 설명을 읽은 뒤 퀴즈를 풀어 보세요.",
+    welcome: "전의역사 탐험 챗봇에 오신 것을 환영합니다! 아래에서 장소를 고르고 설명을 읽은 뒤 퀴즈를 풀어 보세요.",
+    menu: "어느 장소를 탐험해 볼까요?",
+    quiz: (i, n) => `퀴즈 ${i} / ${n}: `,
+    correct: "정답입니다!",
+    wrong: (a) => `아쉬워요. 정답은 ${a}번입니다.`,
+    done: "잘했어요! 다른 장소를 골라 보세요.",
+    score: (s) => `점수: ${s}`,
+    change: "언어 바꾸기",
+    bonus: "(보너스)"
+  }
+};
+
 const PLACES = [
-  { key:"hyanggyo", name:"Jeonui Hyanggyo (Confucian School)",
-    info:"Jeonui Hyanggyo was a school where local scholars studied Confucian learning. It was first built in 1416 (the 16th year of King Taejong). It burned during the Imjin War and was rebuilt in 1684. It is designated as a Sejong City Monument.",
+  { name:{ en:"Jeonui Hyanggyo (Confucian School)", ko:"전의향교" },
+    info:{
+      en:"Jeonui Hyanggyo was a school where local scholars studied Confucian learning. It was first built in 1416 (the 16th year of King Taejong). It burned during the Imjin War and was rebuilt in 1684. It is designated as a Sejong City Monument.",
+      ko:"전의향교는 지역 선비들이 유학을 공부하던 교육 시설입니다. 1416년(태종 16년)에 창건되었고, 임진왜란 때 불탄 뒤 1684년에 다시 세워졌습니다. 세종특별자치시 기념물로 지정되어 있습니다." },
     quizzes:[
-      { q:"When was Jeonui Hyanggyo first built?", opts:["1416","1592","1684"], answer:0 },
-      { q:"What happened to it during the Imjin War?", opts:["It burned down","It sank into the sea","It was never built"], answer:0 },
-      { q:"What designation does it have?", opts:["Sejong City Monument","National Treasure","World Heritage Site"], answer:0 } ] },
-  { key:"manse", name:"Jeonui Manse Road (Jeonui Market)",
-    info:"On March 13, 1919, people at Jeonui Market joined the March 1st Independence Movement and shouted for freedom.",
+      { q:{ en:"When was Jeonui Hyanggyo first built?", ko:"전의향교는 언제 처음 세워졌을까요?" },
+        opts:{ en:["1416","1592","1684"], ko:["1416년(태종 16년)","1592년(임진왜란)","1684년(숙종 10년)"] }, answer:0 },
+      { q:{ en:"What happened to it during the Imjin War?", ko:"전의향교는 임진왜란 때 어떻게 되었나요?" },
+        opts:{ en:["It burned down","It sank into the sea","It was never built"], ko:["불에 타 소실되었다","바다에 잠겼다","처음부터 세워지지 않았다"] }, answer:0 },
+      { q:{ en:"What designation does it have?", ko:"전의향교는 어떤 지정을 받았을까요?" },
+        opts:{ en:["Sejong City Monument","National Treasure","World Heritage Site"], ko:["세종특별자치시 기념물","국가 보물","세계유산"] }, answer:0 } ] },
+
+  { name:{ en:"Jeonui Manse Road (Jeonui Market)", ko:"전의 만세거리 (전의장터)" },
+    info:{
+      en:"On March 13, 1919, people at Jeonui Market joined the March 1st Independence Movement and shouted for freedom.",
+      ko:"1919년 3월 13일, 전의 장터에서 독립만세운동이 일어났습니다." },
     quizzes:[
-      { q:"What date was the independence march at Jeonui Market?", opts:["March 1, 1919","March 13, 1919","August 15, 1945"], answer:1 },
-      { q:"Where did the march take place?", opts:["Jeonui Market","Sejong City Hall","Jochiwon Station Square"], answer:0 } ] },
-  { key:"station", name:"Jeonui Station",
-    info:"Jeonui Station is on this exploration route. Look around the streets and imagine what the old market looked like.",
+      { q:{ en:"What date was the independence march at Jeonui Market?", ko:"만세운동이 일어난 날짜는 언제일까요?" },
+        opts:{ en:["March 1, 1919","March 13, 1919","August 15, 1945"], ko:["1919년 3월 1일","1919년 3월 13일","1945년 8월 15일"] }, answer:1 },
+      { q:{ en:"Where did the march take place?", ko:"이 만세운동은 어느 장소에서 일어났을까요?" },
+        opts:{ en:["Jeonui Market","Sejong City Hall","Jochiwon Station Square"], ko:["전의 장터","세종시청 앞","조치원역 광장"] }, answer:0 } ] },
+
+  { name:{ en:"Jeonui Station", ko:"전의역" },
+    info:{
+      en:"Jeonui Station is on this exploration route. Look around the streets and imagine what the old market looked like.",
+      ko:"전의역은 이번 탐방 코스에 포함된 장소입니다. 주변 골목을 보며 옛 장터 모습을 상상해 보세요." },
     quizzes:[
-      { q:"What is the main theme of this exploration?", opts:["The history heritage of Jeonui-myeon","Sea life","Space science"], answer:0 } ] },
-  { key:"fountain", name:"King's Water Fountain (Wang-ui Mul)",
-    info:"'King's Water' is the name of a spring at Jeonui Choosu. The Veritable Records of King Sejong (Sejong Sillok) records in 1444 (the 26th year of King Sejong) that the spring was used to treat eye disease.",
+      { q:{ en:"What is the main theme of this exploration?", ko:"이번 탐험의 주제는 무엇일까요?" },
+        opts:{ en:["The history heritage of Jeonui-myeon","Sea life","Space science"], ko:["전의면의 역사 유산","바닷가 생태","우주 과학"] }, answer:0 } ] },
+
+  { name:{ en:"King's Water Fountain (Wang-ui Mul)", ko:"전의 왕의 물 분수" },
+    info:{
+      en:"'King's Water' is the name of a spring at Jeonui Choosu. The Veritable Records of King Sejong (Sejong Sillok) records in 1444 (the 26th year of King Sejong) that the spring was used to treat eye disease.",
+      ko:"'왕의 물'은 전의초수의 이름입니다. 『세종실록』에는 1444년(세종 26년) 세종의 눈병 치료와 관련된 기록이 있습니다." },
     quizzes:[
-      { q:"What is the name of the spring linked to this fountain?", opts:["Jeonui Choosu (King's Water)","A Baekje royal well","A Joseon royal tomb spring"], answer:0 },
-      { q:"In which year is the spring recorded in the Sejong Sillok?", opts:["1444","1592","1684"], answer:0 } ] },
-  { key:"zelkova", name:"Jeonui Elementary School Zelkova Tree",
-    info:"This zelkova tree stands on the grounds of Jeonui Elementary School. Its age is still being checked.",
+      { q:{ en:"What is the name of the spring linked to this fountain?", ko:"'왕의 물'은 어떤 샘의 이름일까요?" },
+        opts:{ en:["Jeonui Choosu (King's Water)","A Baekje royal well","A Joseon royal tomb spring"], ko:["전의초수(세종 때 약수로 기록된 샘)","백제 왕의 우물","조선 왕릉의 샘"] }, answer:0 },
+      { q:{ en:"In which year is the spring recorded in the Sejong Sillok?", ko:"『세종실록』에 기록된 해는 언제일까요?" },
+        opts:{ en:["1444","1592","1684"], ko:["1444년(세종 26년)","1592년(임진왜란)","1684년(숙종 10년)"] }, answer:0 } ] },
+
+  { name:{ en:"Jeonui Elementary School Zelkova Tree", ko:"전의초 느티나무" },
+    info:{
+      en:"This zelkova tree stands on the grounds of Jeonui Elementary School. Its age is still being checked.",
+      ko:"전의초등학교 교정에 있는 느티나무입니다. 나무의 나이는 아직 확인 중입니다." },
     quizzes:[
-      { q:"Where is this zelkova tree?", opts:["Jeonui Elementary School","Unju Fortress","Gaemi Pass"], answer:0 } ] },
-  { key:"unju", name:"Unju Fortress (Bonus)",
-    info:"Unju Fortress is a large mountain fortress built along the ridges of Unju Mountain, about 460 m above sea level, the highest peak in Sejong City. Its wall is about 3.1 km long (3,098 to 3,210 m). Remains include a gate site, building sites, a well site, and a round platform on the summit, which is thought to be an altar. It is designated as a Sejong City Monument (No. 1).",
+      { q:{ en:"Where is this zelkova tree?", ko:"이 느티나무는 어디에 있을까요?" },
+        opts:{ en:["Jeonui Elementary School","Unju Fortress","Gaemi Pass"], ko:["전의초등학교","운주산성","개미고개"] }, answer:0 } ] },
+
+  { bonus:true, name:{ en:"Unju Fortress", ko:"운주산성" },
+    info:{
+      en:"Unju Fortress is a large mountain fortress built along the ridges of Unju Mountain, about 460 m above sea level, the highest peak in Sejong City. Its wall is about 3.1 km long (3,098 to 3,210 m). Remains include a gate site, building sites, a well site, and a round platform on the summit, which is thought to be an altar. It is designated as a Sejong City Monument (No. 1).",
+      ko:"운주산성은 세종특별자치시 최고봉인 운주산(해발 약 460m)의 지형을 활용해 쌓은 대형 포곡식 산성입니다. 둘레는 약 3,098~3,210m이며, 내성과 외성 구조를 갖춰 고대 산성 연구의 중요한 자료로 평가받습니다. 성문 터, 건물 터, 우물 터와 함께 정상 부근의 원형 대지(제단으로 추정)가 남아 있습니다. 세종특별자치시 기념물 제1호입니다." },
     quizzes:[
-      { q:"About how long is the Unju Fortress wall?", opts:["About 3.1 km (3,098 to 3,210 m)","About 310 m","About 31 km"], answer:0 },
-      { q:"What is the round platform near the summit thought to be?", opts:["An altar","A well","A gate"], answer:0 },
-      { q:"What is the Sejong City Monument number of Unju Fortress?", opts:["No. 1","No. 46","No. 10"], answer:0 } ] },
-  { key:"gaemi", name:"Gaemi Pass (Bonus)",
-    info:"Gaemi Pass was a battle site during the Korean War. From July 9 to 11, 1950, the US 24th Division's 21st Regiment slowed the advance of North Korean forces here. There is a memorial monument.",
+      { q:{ en:"About how long is the Unju Fortress wall?", ko:"운주산성의 둘레는 대략 얼마나 될까요?" },
+        opts:{ en:["About 3.1 km (3,098 to 3,210 m)","About 310 m","About 31 km"], ko:["약 3.1km (3,098~3,210m)","약 310m","약 31km"] }, answer:0 },
+      { q:{ en:"What is the round platform near the summit thought to be?", ko:"정상 부근의 원형 대지는 무엇으로 추정될까요?" },
+        opts:{ en:["An altar","A well","A gate"], ko:["제단","우물","성문"] }, answer:0 },
+      { q:{ en:"What is the Sejong City Monument number of Unju Fortress?", ko:"운주산성은 세종특별자치시 기념물 몇 호일까요?" },
+        opts:{ en:["No. 1","No. 46","No. 10"], ko:["제1호","제46호","제10호"] }, answer:0 } ] },
+
+  { bonus:true, name:{ en:"Gaemi Pass", ko:"개미고개" },
+    info:{
+      en:"Gaemi Pass was a battle site during the Korean War. From July 9 to 11, 1950, the US 24th Division's 21st Regiment slowed the advance of North Korean forces here. There is a memorial monument.",
+      ko:"개미고개는 한국전쟁 때 격전지였습니다. 1950년 7월 9~11일 미 24사단 21연대가 북한군의 남진을 늦추는 지연전을 벌였고, 위령비가 있습니다." },
     quizzes:[
-      { q:"When was the battle at Gaemi Pass?", opts:["March 1919","July 1950","August 1945"], answer:1 },
-      { q:"Which unit fought here?", opts:["US 24th Division, 21st Regiment","A Japanese unit","A Goryeo army"], answer:0 },
-      { q:"What did the troops do at Gaemi Pass?", opts:["Slowed the North Korean advance","Stopped a Japanese landing","Trained independence fighters"], answer:0 } ] }
+      { q:{ en:"When was the battle at Gaemi Pass?", ko:"개미고개 전투는 언제 일어났을까요?" },
+        opts:{ en:["March 1919","July 1950","August 1945"], ko:["1919년 3월","1950년 7월","1945년 8월"] }, answer:1 },
+      { q:{ en:"Which unit fought here?", ko:"이 전투에 참여한 부대는 어디였을까요?" },
+        opts:{ en:["US 24th Division, 21st Regiment","A Japanese unit","A Goryeo army"], ko:["미 24사단 21연대","일본군 부대","고려 군대"] }, answer:0 },
+      { q:{ en:"What did the troops do at Gaemi Pass?", ko:"개미고개에서 한 일은 무엇일까요?" },
+        opts:{ en:["Slowed the North Korean advance","Stopped a Japanese landing","Trained independence fighters"], ko:["북한군의 남진을 늦추는 지연전","왜군 상륙 저지","독립군 훈련"] }, answer:0 } ] }
 ];
 
 const chat = document.getElementById('chat');
 const scoreLine = document.getElementById('scoreLine');
+const subtitle = document.getElementById('subtitle');
+let lang = null;
 let score = 0;
 
 function addMsg(text, who){
@@ -85,12 +151,13 @@ function addMsg(text, who){
   chat.appendChild(d);
   chat.scrollTop = chat.scrollHeight;
 }
-function addChoices(labels, onPick){
+function addChoices(labels, onPick, extraClass){
   const box = document.createElement('div');
   box.className = 'choices';
   labels.forEach((label, i) => {
     const b = document.createElement('button');
     b.textContent = label;
+    if (extraClass && extraClass[i]) b.className = extraClass[i];
     b.onclick = () => {
       box.querySelectorAll('button').forEach(x => x.disabled = true);
       onPick(i, b, box);
@@ -102,42 +169,69 @@ function addChoices(labels, onPick){
   return box;
 }
 
+function showLanguageChoice(){
+  lang = null;
+  chat.innerHTML = '';
+  scoreLine.textContent = '';
+  subtitle.textContent = 'Choose a language to begin. · 언어를 선택하면 시작합니다.';
+  addMsg('Choose a language / 언어를 선택하세요', 'bot');
+  addChoices(['English', '한국어'], (i) => startChat(i === 0 ? 'en' : 'ko'));
+}
+
+function startChat(l){
+  lang = l;
+  document.documentElement.lang = l === 'ko' ? 'ko' : 'en';
+  score = 0;
+  chat.innerHTML = '';
+  subtitle.textContent = UI[lang].subtitle;
+  scoreLine.textContent = UI[lang].score(score);
+  addMsg(lang === 'en' ? 'English selected.' : '한국어를 선택했습니다.', 'me');
+  addMsg(UI[lang].welcome, 'bot');
+  showMenu();
+}
+
 function showMenu(){
-  addMsg('Hello! Which place would you like to explore?', 'bot');
-  addChoices(PLACES.map(p => p.name), (i) => startPlace(PLACES[i]));
+  addMsg(UI[lang].menu, 'bot');
+  const labels = PLACES.map(p => p.name[lang] + (p.bonus ? ' ' + UI[lang].bonus : ''));
+  const classes = PLACES.map(() => '');
+  labels.push(UI[lang].change);
+  classes.push('lang');
+  addChoices(labels, (i) => {
+    if (i === PLACES.length) showLanguageChoice();
+    else startPlace(PLACES[i]);
+  }, classes);
 }
 
 function startPlace(place){
-  addMsg(place.name, 'me');
-  addMsg(place.info, 'bot');
+  addMsg(place.name[lang], 'me');
+  addMsg(place.info[lang], 'bot');
   askQuiz(place, 0);
 }
 
 function askQuiz(place, idx){
   if (idx >= place.quizzes.length){
-    addMsg('Great job! Choose another place to explore.', 'bot');
+    addMsg(UI[lang].done, 'bot');
     showMenu();
     return;
   }
   const quiz = place.quizzes[idx];
-  addMsg('Quiz ' + (idx + 1) + ' of ' + place.quizzes.length + ': ' + quiz.q, 'bot');
-  addChoices(quiz.opts, (i, btn, box) => {
+  addMsg(UI[lang].quiz(idx + 1, place.quizzes.length) + quiz.q[lang], 'bot');
+  addChoices(quiz.opts[lang], (i, btn, box) => {
     const buttons = box.querySelectorAll('button');
     buttons[i].classList.add(i === quiz.answer ? 'right' : 'wrong');
     buttons[quiz.answer].classList.add('right');
     if (i === quiz.answer){
       score++;
-      addMsg('Correct!', 'bot');
+      addMsg(UI[lang].correct, 'bot');
     } else {
-      addMsg('Not quite. The answer is ' + (quiz.answer + 1) + '.', 'bot');
+      addMsg(UI[lang].wrong(quiz.answer + 1), 'bot');
     }
-    scoreLine.textContent = 'Score: ' + score;
+    scoreLine.textContent = UI[lang].score(score);
     setTimeout(() => askQuiz(place, idx + 1), 600);
   });
 }
 
-addMsg('Welcome to the Jeonui History Explorer! Tap a place below to learn about it and try a quiz.', 'bot');
-showMenu();
+showLanguageChoice();
 </script>
 </body>
 </html>
