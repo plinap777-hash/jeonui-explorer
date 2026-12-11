@@ -57,6 +57,9 @@
   .knocktxt.show{opacity:1}
   .doorhint{margin-top:34px;font-size:13px;color:var(--muted);text-align:center}
   .maker{margin-top:18px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6}
+  .choice{display:block;width:min(340px,90vw);margin:14px auto 0;padding:18px 20px;border:0;border-radius:20px;background:#fffef8;box-shadow:0 6px 0 #d9c9a0;color:var(--wood);font-weight:900;font-size:18px;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+  .choice:active{transform:translateY(3px);box-shadow:0 3px 0 #d9c9a0}
+  .choice:focus-visible{outline:3px solid var(--wood);outline-offset:3px}
   .cardimg{width:100%;border-radius:14px;margin:8px 0;display:block;border:2px solid #d9e8c4}
 
   /* ===== 지도 화면 ===== */
@@ -108,6 +111,13 @@
 </header>
 
 <section id="gate">
+  <div id="choice" class="greet" style="max-width:520px">
+    <div style="margin-bottom:6px">어서오세요. <b>전의역발상</b>에서 준비한 <b>역사체험학습</b>입니다.<br>무엇을 해 볼까요?</div>
+    <a class="choice" href="chat.html">챗봇과 대화하기</a>
+    <button class="choice" id="chooseTour" type="button">문을 열고 역사체험여행 떠나기</button>
+  </div>
+
+  <div id="doorPart" class="hidden" style="display:flex;flex-direction:column;align-items:center;width:100%">
   <div class="greet">
     어서오세요.<br>
     <b>전의역발상</b>에서 준비한 <b>역사체험학습</b>을<br>
@@ -124,6 +134,7 @@
     </div>
   </div>
   <p class="doorhint">문을 두드리거나 문고리를 눌러 보세요</p>
+  </div>
   <p class="maker">만든사람: 교육부 역사심화동아리 전의초 전의역발상<br><a href="chat.html">챗봇 · Chatbot (한국어 / English)</a></p>
 </section>
 
@@ -280,6 +291,10 @@ function openDoor(){
 document.getElementById('doorwrap').addEventListener('click', knockDoor);
 document.getElementById('ringL').addEventListener('click', e => { e.stopPropagation(); openDoor(); });
 document.getElementById('ringR').addEventListener('click', e => { e.stopPropagation(); openDoor(); });
+document.getElementById('chooseTour').addEventListener('click', () => {
+  document.getElementById('choice').classList.add('hidden');
+  document.getElementById('doorPart').classList.remove('hidden');
+});
 
 // ===== 2. 실제 지도 =====
 const WIDE_CENTER = [36.66, 127.22];
@@ -467,6 +482,8 @@ function goHome(){
   document.getElementById('panel').classList.add('hidden');
   document.getElementById('pMedia').innerHTML = '';
   document.getElementById('gate').classList.remove('hidden');
+  document.getElementById('choice').classList.remove('hidden');
+  document.getElementById('doorPart').classList.add('hidden');
   doorOpened = false;
   doorEl.classList.remove('open');
   if (map){ map.setView(WIDE_CENTER, 10); }
