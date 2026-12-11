@@ -232,7 +232,7 @@ const PLACES = [
       { q:"비암사에서 발견된 '계유명 전씨 아미타불비상'은 어디에 보관되어 있을까요?", opts:["국립청주박물관","국립중앙박물관","세종시립민속박물관"], answer:0 },
       { q:"극락보전의 닫집은 언제 복원되었을까요?", opts:["1657년","1416년","1684년"], answer:0 },
       { q:"비암사의 창건 시기에 대해 알맞은 설명은?", opts:["여러 설이 있어 확실하지 않다","1416년으로 확정되었다","1974년에 세워졌다"], answer:0 } ] },
-  { id:"unju", name:"운주산성", lat:36.677185, lng:127.229434, optional:true, intro:"산 능선을 따라 쌓은 옛 성입니다. 카드뉴스를 보고 퀴즈를 풀어 보세요.",
+  { id:"unju", name:"운주산성", lat:36.677185, lng:127.229434, optional:true, video:"video/unju.mp4", videoLabel:"🎬 운주산성 영상 · 재생 버튼을 눌러 보세요", intro:"산 능선을 따라 쌓은 옛 성입니다. 카드뉴스를 보고 퀴즈를 풀어 보세요.",
     facts:"백제 부흥운동과 관련된 설이 있지만 여러 설이 있어 추정 표현으로 전해집니다. 통일신라 축조 가능성도 제기됩니다.",
     src:"출처: 한국학중앙연구원 디지털 인문학 위키, 한국민족문화대백과사전",
     cards:["images/unju/card-1.png","images/unju/card-2.png","images/unju/card-3.png"],
@@ -398,7 +398,7 @@ function renderMedia(p){
   if (p.video){
     const lab = document.createElement('p');
     lab.className = 'mlabel';
-    lab.textContent = '🎬 3.13 만세운동 영상 · 재생 버튼을 눌러 보세요';
+    lab.textContent = p.videoLabel || '🎬 3.13 만세운동 영상 · 재생 버튼을 눌러 보세요';
     const vd = document.createElement('video');
     vd.controls = true; vd.playsInline = true; vd.preload = 'metadata'; vd.src = p.video;
     vd.onerror = () => { const n = document.createElement('p'); n.className = 'mnote'; n.textContent = '영상 파일을 불러오지 못했어요.'; vd.replaceWith(n); };
