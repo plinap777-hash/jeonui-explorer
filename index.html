@@ -195,7 +195,7 @@ const PLACES = [
       { q:"전의향교는 언제 처음 세워졌을까요?", opts:["1416년(태종 16년)","1592년(임진왜란)","1684년(숙종 10년)"], answer:0 },
       { q:"전의향교는 임진왜란 때 어떻게 되었나요?", opts:["불에 타 소실되었다","바다에 잠겼다","처음부터 세워지지 않았다"], answer:0 },
       { q:"전의향교는 어떤 지정을 받았을까요?", opts:["세종특별자치시 기념물","국가 보물","세계유산"], answer:0 } ] },
-  { id:"manse_road", name:"전의 만세거리 (전의장터)", audio:"audio/stop3.mp3", video:"video/manse.mp4", lat:36.678827, lng:127.203324, labelSide:"right", intro:"100여 년 전 만세 소리가 울린 곳입니다.",
+  { id:"manse_road", name:"전의 만세거리 (전의장터)", audio:"audio/stop3.mp3", video:"video/manse.mp4", comics:["images/comics/comic-2-manse.png"], lat:36.678827, lng:127.203324, labelSide:"right", intro:"100여 년 전 만세 소리가 울린 곳입니다.",
     facts:"1919년 3월 13일 전의 장터에서 독립만세운동이 일어났습니다.",
     src:"출처: 프레시안 보도 (https://pressian.com/pages/articles/230881)",
     quizzes:[
@@ -230,7 +230,7 @@ const PLACES = [
       { q:"두 선수가 허리와 다리에 감아 맞잡는 천은 무엇일까요?", opts:["샅바","띠","고름"], answer:0 },
       { q:"씨름에서 무릎 위 몸의 일부가 땅에 닿으면 어떻게 될까요?", opts:["승부가 난다","다시 시작한다","무승부가 된다"], answer:0 },
       { q:"씨름은 어떤 종류의 경기일까요?", opts:["전통 민속 경기","해외 스포츠","우주 경기"], answer:0 } ] },
-  { id:"chosu", name:"전의초수", lat:null, lng:null, optional:true, intro:"샘에서 나오는 물이 '왕의 물'로 불려 왔습니다. 위치는 선생님과 함께 확인하세요.",
+  { id:"chosu", name:"전의초수", lat:null, lng:null, optional:true, comics:["images/comics/comic-3-chosu.png"], intro:"샘에서 나오는 물이 '왕의 물'로 불려 왔습니다. 위치는 선생님과 함께 확인하세요.",
     facts:"『세종실록』(1444년, 세종 26년)에는 세종의 안질(눈병) 치료와 관련된 기록이 있습니다. 향토문화유산 제46호로 지정되어 있습니다.",
     src:"출처: 『세종실록』, KPI뉴스",
     quizzes:[
@@ -248,6 +248,7 @@ const PLACES = [
     facts:"백제 부흥운동과 관련된 설이 있지만 여러 설이 있어 추정 표현으로 전해집니다. 통일신라 축조 가능성도 제기됩니다.",
     src:"출처: 한국학중앙연구원 디지털 인문학 위키, 한국민족문화대백과사전",
     cards:["images/unju/card-1.png","images/unju/card-2.png","images/unju/card-3.png"],
+    comics:["images/comics/comic-1-unju.png"],
     quizzes:[
       { q:"운주산성의 둘레는 대략 얼마나 될까요?", opts:["약 3.1km (3,098~3,210m)","약 310m","약 31km"], answer:0 },
       { q:"정상 부근의 원형 대지는 무엇으로 추정될까요?", opts:["제단","우물","성문"], answer:0 },
@@ -380,6 +381,13 @@ function openPlace(id){
     const img = document.createElement('img');
     img.src = src;
     img.alt = p.name + ' 카드뉴스';
+    img.className = 'cardimg';
+    cardBox.appendChild(img);
+  });
+  (p.comics || []).forEach(src => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = p.name + ' 만화 자료';
     img.className = 'cardimg';
     cardBox.appendChild(img);
   });
