@@ -37,10 +37,11 @@
 
 <script>
 // Every text has an English (en) and a Korean (ko) version.
+// Content follows the chatbot scenario (별첨2): 5 required stops + 4 bonus stops.
 const UI = {
   en: {
     subtitle: "Learn about the history of Jeonui-myeon, Sejong City. Pick a place, read, then take a short quiz.",
-    welcome: "Welcome to the Jeonui History Explorer! Tap a place below to learn about it and try a quiz.",
+    welcome: "Welcome to the Jeonui History Explorer! Start at Jeonui Hyanggyo and visit the 5 required stops. Then try the bonus stops.",
     menu: "Which place would you like to explore?",
     quiz: (i, n) => `Quiz ${i} of ${n}: `,
     correct: "Correct!",
@@ -48,11 +49,12 @@ const UI = {
     done: "Great job! Choose another place to explore.",
     score: (s) => `Score: ${s}`,
     change: "Change language",
-    bonus: "(Bonus)"
+    bonus: "(Bonus)",
+    complete: "You finished all 5 required stops! Show a photo of the school or of a required stop to your teacher to receive the Jeonui Wooden Taegukgi keyring (first 200 people). After the first 200, you can earn the online badge."
   },
   ko: {
     subtitle: "세종특별자치시 전의면의 역사 유적을 배워 보세요. 장소를 고르고 설명을 읽은 뒤 퀴즈를 풀어 보세요.",
-    welcome: "전의역사 탐험 챗봇에 오신 것을 환영합니다! 아래에서 장소를 고르고 설명을 읽은 뒤 퀴즈를 풀어 보세요.",
+    welcome: "전의역사 탐험 챗봇에 오신 것을 환영합니다! 전의향교에서 출발해 필수 코스 5곳을 돌아보세요. 그다음 보너스 코스도 도전해 보세요.",
     menu: "어느 장소를 탐험해 볼까요?",
     quiz: (i, n) => `퀴즈 ${i} / ${n}: `,
     correct: "정답입니다!",
@@ -60,89 +62,107 @@ const UI = {
     done: "잘했어요! 다른 장소를 골라 보세요.",
     score: (s) => `점수: ${s}`,
     change: "언어 바꾸기",
-    bonus: "(보너스)"
+    bonus: "(보너스)",
+    complete: "필수 코스 5곳을 모두 돌았어요! 학교 전경 또는 필수 코스 배경 인증샷 1장 이상을 선생님께 보여 주면 '전의 목판 태극기 키링'을 받을 수 있어요. (선착순 200명) 선착순이 끝난 뒤에는 온라인 배지를 받을 수 있어요."
   }
 };
 
 const PLACES = [
-  { name:{ en:"Jeonui Hyanggyo (Confucian School)", ko:"전의향교" },
+  // ===== 필수 코스 (required) =====
+  { id:"hyanggyo", required:true, name:{ en:"Jeonui Hyanggyo (Confucian School)", ko:"전의향교" },
     info:{
-      en:"Jeonui Hyanggyo was a school where local scholars studied Confucian learning. It was first built in 1416 (the 16th year of King Taejong). It burned during the Imjin War and was rebuilt in 1684. It is designated as a Sejong City Monument.",
-      ko:"전의향교는 지역 선비들이 유학을 공부하던 교육 시설입니다. 1416년(태종 16년)에 창건되었고, 임진왜란 때 불탄 뒤 1684년에 다시 세워졌습니다. 세종특별자치시 기념물로 지정되어 있습니다." },
+      en:"You started at the NFC plaque at the front gate of Jeonui Elementary School, and the first stop is Jeonui Hyanggyo! It was a public school in the Joseon period where Confucian learning was taught and sages were honored with rites.",
+      ko:"전의초 정문 NFC 현판에서 출발해 첫 번째로 도착한 곳은 '전의향교'야! 조선 시대 지방에서 유학을 가르치고 성현께 제사를 지내던 공립 교육기관이야." },
     quizzes:[
-      { q:{ en:"When was Jeonui Hyanggyo first built?", ko:"전의향교는 언제 처음 세워졌을까요?" },
-        opts:{ en:["1416","1592","1684"], ko:["1416년(태종 16년)","1592년(임진왜란)","1684년(숙종 10년)"] }, answer:0 },
-      { q:{ en:"What happened to it during the Imjin War?", ko:"전의향교는 임진왜란 때 어떻게 되었나요?" },
-        opts:{ en:["It burned down","It sank into the sea","It was never built"], ko:["불에 타 소실되었다","바다에 잠겼다","처음부터 세워지지 않았다"] }, answer:0 },
-      { q:{ en:"What designation does it have?", ko:"전의향교는 어떤 지정을 받았을까요?" },
-        opts:{ en:["Sejong City Monument","National Treasure","World Heritage Site"], ko:["세종특별자치시 기념물","국가 보물","세계유산"] }, answer:0 } ] },
+      { q:{ en:"What was Jeonui Hyanggyo used for in the Joseon period?", ko:"전의향교는 조선 시대에 어떤 역할을 하던 곳일까요?" },
+        opts:{ en:["A local Confucian school and shrine (correct)","A military fortress","A market"], ko:["지방 유학 교육·제사 기관(정답)","군사 요새","시장"] }, answer:0 },
+      { q:{ en:"Which central idea of Confucian learning was studied at the hyanggyo?", ko:"향교에서 공부하던 조선 시대 중심 사상은?" },
+        opts:{ en:["Buddhism","Confucianism (correct)","Practical learning (Silhak)"], ko:["불교","유교(정답)","실학"] }, answer:1 } ] },
 
-  { name:{ en:"Jeonui Manse Road (Jeonui Market)", ko:"전의 만세거리 (전의장터)" },
+  { id:"manse", required:true, name:{ en:"Jeonui Manse Road (Jeonui Market)", ko:"전의 만세거리 (전의장터)" },
     info:{
-      en:"On March 13, 1919, people at Jeonui Market joined the March 1st Independence Movement and shouted for freedom.",
-      ko:"1919년 3월 13일, 전의 장터에서 독립만세운동이 일어났습니다." },
+      en:"March 13, 1919, Jeonui Market! Lee Su-uk carved the Taegukgi into a wooden block himself and printed flags to give to the villagers. Lee Su-uk and others printed 150 Taegukgi by hand and gave them to the people at the market, lighting the spark of the March 1st Movement in Sejong. (Source: Pressian)",
+      ko:"1919년 3월 13일 전의장터! 이수욱 지사님이 직접 목판에 태극기를 새겨 판화로 찍어 나누어 주신 곳이야!\n\n1919년 3월 13일 전의장날, 이수욱 지사 등이 목판 판화로 태극기 150장을 직접 찍어 주민들에게 나누어 주며 세종 지역 3·1 만세운동의 불꽃을 피웠어. (출처: 프레시안)" },
     quizzes:[
-      { q:{ en:"What date was the independence march at Jeonui Market?", ko:"만세운동이 일어난 날짜는 언제일까요?" },
-        opts:{ en:["March 1, 1919","March 13, 1919","August 15, 1945"], ko:["1919년 3월 1일","1919년 3월 13일","1945년 8월 15일"] }, answer:1 },
-      { q:{ en:"Where did the march take place?", ko:"이 만세운동은 어느 장소에서 일어났을까요?" },
-        opts:{ en:["Jeonui Market","Sejong City Hall","Jochiwon Station Square"], ko:["전의 장터","세종시청 앞","조치원역 광장"] }, answer:0 } ] },
+      { q:{ en:"On what date did the independence march take place at Jeonui Market?", ko:"만세운동이 일어난 날짜는 언제일까요?" },
+        opts:{ en:["March 1, 1919","March 13, 1919 (correct)","August 15, 1945"], ko:["1919년 3월 1일","1919년 3월 13일(정답)","1945년 8월 15일"] }, answer:1 },
+      { q:{ en:"Which patriot printed Taegukgi from a wooden block and gave them to the villagers?", ko:"전의 3.13 만세운동 당시 직접 목판 판화로 태극기를 찍어 주민들에게 나누어 준 애국지사는?" },
+        opts:{ en:["Lee Su-uk (correct)","Admiral Yi Sun-sin","Jeong Yak-yong"], ko:["이수욱 지사(정답)","이순신 장군","정약용"] }, answer:0 },
+      { q:{ en:"What did we make as a keyring and an online badge to symbolize the Jeonui independence movement?", ko:"전의 만세운동의 상징으로 우리가 키링과 온라인 배지로 제작한 것은?" },
+        opts:{ en:["Jeonui wooden Taegukgi (correct)","Bronze mirror","Turtle ship"], ko:["전의 목판 태극기(정답)","청동거울","거북선"] }, answer:0 } ] },
 
-  { name:{ en:"Jeonui Station", ko:"전의역" },
+  { id:"station", required:true, name:{ en:"Jeonui Station", ko:"전의역" },
     info:{
-      en:"Jeonui Station is on this exploration route. Look around the streets and imagine what the old market looked like.",
-      ko:"전의역은 이번 탐방 코스에 포함된 장소입니다. 주변 골목을 보며 옛 장터 모습을 상상해 보세요." },
+      en:"Choo-chook! Jeonui Station has connected Jeonui-myeon with the wider world for more than 100 years. The Gyeongbu Line railway passed through here, carrying goods and people. It was also the starting point of our November village walk.",
+      ko:"칙칙폭폭! 100년 넘게 전의면과 세상을 이어 준 전의역에 도착했어!\n\n경부선 철도가 지나며 전의면의 물자와 사람들이 오가던 근현대 역사의 관문이자, 11월 마을탐방의 출발점이야." },
     quizzes:[
-      { q:{ en:"What is the main theme of this exploration?", ko:"이번 탐험의 주제는 무엇일까요?" },
-        opts:{ en:["The history heritage of Jeonui-myeon","Sea life","Space science"], ko:["전의면의 역사 유산","바닷가 생태","우주 과학"] }, answer:0 } ] },
+      { q:{ en:"Which railway line connecting Seoul and Busan passes through Jeonui Station?", ko:"전의역을 지나며 서울과 부산을 잇는 철도 노선은?" },
+        opts:{ en:["Gyeongbu Line (correct)","Honam Line","Jungang Line"], ko:["경부선(정답)","호남선","중앙선"] }, answer:0 },
+      { q:{ en:"What was the effect of Jeonui Station on the local community in the modern era?", ko:"근현대 시기 전의역이 지역 사회에 미친 영향은?" },
+        opts:{ en:["Center for the movement of goods and people (correct)","Sea route development","Air travel"], ko:["물자·사람의 이동 중심지(정답)","바닷길 개척","항공 교통"] }, answer:0 } ] },
 
-  { name:{ en:"King's Water Fountain (Wang-ui Mul)", ko:"전의 왕의 물 분수" },
+  { id:"fountain", required:true, name:{ en:"King's Water Fountain (Wang-ui Mul)", ko:"전의 왕의 물 분수" },
     info:{
-      en:"'King's Water' is the name of a spring at Jeonui Choosu. The Veritable Records of King Sejong (Sejong Sillok) records in 1444 (the 26th year of King Sejong) that the spring was used to treat eye disease.",
-      ko:"'왕의 물'은 전의초수의 이름입니다. 『세종실록』에는 1444년(세종 26년) 세종의 눈병 치료와 관련된 기록이 있습니다." },
+      en:"A fountain with a stream of water springs up! Why is it called 'King's Water'? It was built to commemorate Jeonui Choosu, the spring said to have been used to treat King Sejong's eye disease. (Source: Sejong Culture & Tourism Foundation)",
+      ko:"시원한 물줄기가 솟아오르는 '왕의 물 분수'! 왜 '왕의 물'이라고 부를까?\n\n세종대왕의 눈병을 치료하는 데 쓰였다고 전해지는 전의초수(왕의 물)를 기념해 조성된 공간이야. (출처: 세종시문화관광재단)" },
     quizzes:[
-      { q:{ en:"What is the name of the spring linked to this fountain?", ko:"'왕의 물'은 어떤 샘의 이름일까요?" },
-        opts:{ en:["Jeonui Choosu (King's Water)","A Baekje royal well","A Joseon royal tomb spring"], ko:["전의초수(세종 때 약수로 기록된 샘)","백제 왕의 우물","조선 왕릉의 샘"] }, answer:0 },
-      { q:{ en:"In which year is the spring recorded in the Sejong Sillok?", ko:"『세종실록』에 기록된 해는 언제일까요?" },
-        opts:{ en:["1444","1592","1684"], ko:["1444년(세종 26년)","1592년(임진왜란)","1684년(숙종 10년)"] }, answer:0 } ] },
+      { q:{ en:"Which Joseon king is said to have been treated for eye disease with Jeonui Choosu ('King's Water')?", ko:"전의초수('왕의 물')로 눈병을 치료했다고 전해지는 조선의 임금은?" },
+        opts:{ en:["King Taejo","King Sejong (correct)","King Jeongjo"], ko:["태조","세종대왕(정답)","정조"] }, answer:1 },
+      { q:{ en:"Which major festival is held in Jeonui-myeon to celebrate the history of Jeonui Choosu?", ko:"전의초수의 역사를 기념해 전의면에서 열리는 대표 축제는?" },
+        opts:{ en:["King's Water Festival (correct)","Icefish Festival","Dano Festival"], ko:["왕의 물 축제(정답)","빙어 축제","단오제"] }, answer:0 } ] },
 
-  { name:{ en:"Jeonui Elementary School Zelkova Tree", ko:"전의초 느티나무" },
+  { id:"zelkova", required:true, name:{ en:"Jeonui Elementary School Zelkova Tree", ko:"전의초 100년 느티나무" },
     info:{
-      en:"This zelkova tree stands on the grounds of Jeonui Elementary School. Its age is still being checked.",
-      ko:"전의초등학교 교정에 있는 느티나무입니다. 나무의 나이는 아직 확인 중입니다." },
+      en:"The last required stop! This is the zelkova tree that has protected Jeonui Elementary School for more than 100 years. It holds the 100-year history of the school, the memories of many students, and the story of folk wrestling (Minsok Ssireum).",
+      ko:"드디어 마지막 필수 지점! 우리 전의초등학교를 100년 넘게 지켜 온 느티나무 아래야!\n\n전의초의 100년 역사와 수많은 선배들의 추억, 그리고 100년 전통 민속씨름의 이야기를 품고 있는 살아 있는 역사야." },
     quizzes:[
-      { q:{ en:"Where is this zelkova tree?", ko:"이 느티나무는 어디에 있을까요?" },
-        opts:{ en:["Jeonui Elementary School","Unju Fortress","Gaemi Pass"], ko:["전의초등학교","운주산성","개미고개"] }, answer:0 } ] },
+      { q:{ en:"About how many years has the zelkova tree stood with the school?", ko:"전의초 느티나무가 학교와 함께 지켜 온 세월은 약 몇 년일까?" },
+        opts:{ en:["10 years","50 years","100 years or more (correct)"], ko:["10년","50년","100년 이상(정답)"] }, answer:2 },
+      { q:{ en:"Which intangible cultural heritage has Jeonui Elementary School carried on for 100 years?", ko:"전의초등학교가 100년 전통으로 이어 온 우리 무형문화유산은?" },
+        opts:{ en:["Folk wrestling (Minsok Ssireum, correct)","Mask dance (Talchum)","Pansori"], ko:["민속씨름(정답)","탈춤","판소리"] }, answer:0 } ] },
 
-  { bonus:true, name:{ en:"Unju Fortress", ko:"운주산성" },
+  // ===== 보너스 코스 (bonus) =====
+  { id:"unju", bonus:true, name:{ en:"Unju Fortress", ko:"운주산성" },
     info:{
-      en:"Unju Fortress is a large mountain fortress built along the ridges of Unju Mountain, about 460 m above sea level, the highest peak in Sejong City. Its wall is about 3.1 km long (3,098 to 3,210 m). Remains include a gate site, building sites, a well site, and a round platform on the summit, which is thought to be an altar. It is designated as a Sejong City Monument (No. 1).",
-      ko:"운주산성은 세종특별자치시 최고봉인 운주산(해발 약 460m)의 지형을 활용해 쌓은 대형 포곡식 산성입니다. 둘레는 약 3,098~3,210m이며, 내성과 외성 구조를 갖춰 고대 산성 연구의 중요한 자료로 평가받습니다. 성문 터, 건물 터, 우물 터와 함께 정상 부근의 원형 대지(제단으로 추정)가 남아 있습니다. 세종특별자치시 기념물 제1호입니다." },
+      en:"A large mountain fortress, about 3 km around, said to have been a center of the Baekje revival movement. (Source: Encyclopedia of Korean Culture)",
+      ko:"백제 부흥운동의 중심지 중 하나로 전해지는 둘레 약 3km의 웅장한 산성이야. (출처: 한국민족문화대백과사전)" },
     quizzes:[
-      { q:{ en:"About how long is the Unju Fortress wall?", ko:"운주산성의 둘레는 대략 얼마나 될까요?" },
-        opts:{ en:["About 3.1 km (3,098 to 3,210 m)","About 310 m","About 31 km"], ko:["약 3.1km (3,098~3,210m)","약 310m","약 31km"] }, answer:0 },
-      { q:{ en:"What is the round platform near the summit thought to be?", ko:"정상 부근의 원형 대지는 무엇으로 추정될까요?" },
-        opts:{ en:["An altar","A well","A gate"], ko:["제단","우물","성문"] }, answer:0 },
-      { q:{ en:"What is the Sejong City Monument number of Unju Fortress?", ko:"운주산성은 세종특별자치시 기념물 몇 호일까요?" },
-        opts:{ en:["No. 1","No. 46","No. 10"], ko:["제1호","제46호","제10호"] }, answer:0 } ] },
+      { q:{ en:"Which ancient kingdom is closely linked to Unju Fortress?", ko:"운주산성과 깊은 관련이 있는 고대 국가는?" },
+        opts:{ en:["Goguryeo","Baekje (correct)","Silla"], ko:["고구려","백제(정답)","신라"] }, answer:1 } ] },
 
-  { bonus:true, name:{ en:"Gaemi Pass", ko:"개미고개" },
+  { id:"choosu", bonus:true, name:{ en:"Jeonui Choosu (Spring)", ko:"전의초수" },
     info:{
-      en:"Gaemi Pass was a battle site during the Korean War. From July 9 to 11, 1950, the US 24th Division's 21st Regiment slowed the advance of North Korean forces here. There is a memorial monument.",
-      ko:"개미고개는 한국전쟁 때 격전지였습니다. 1950년 7월 9~11일 미 24사단 21연대가 북한군의 남진을 늦추는 지연전을 벌였고, 위령비가 있습니다." },
+      en:"The mineral spring that King Sejong is said to have used to treat his eye disease, sent for by royal order. (Source: Seoul Shinmun, KPI News)",
+      ko:"세종대왕이 눈병 치료를 위해 길어다 썼다는 '왕의 물' 약수터야. (출처: 서울신문·KPI뉴스)" },
     quizzes:[
-      { q:{ en:"When was the battle at Gaemi Pass?", ko:"개미고개 전투는 언제 일어났을까요?" },
-        opts:{ en:["March 1919","July 1950","August 1945"], ko:["1919년 3월","1950년 7월","1945년 8월"] }, answer:1 },
-      { q:{ en:"Which unit fought here?", ko:"이 전투에 참여한 부대는 어디였을까요?" },
-        opts:{ en:["US 24th Division, 21st Regiment","A Japanese unit","A Goryeo army"], ko:["미 24사단 21연대","일본군 부대","고려 군대"] }, answer:0 },
-      { q:{ en:"What did the troops do at Gaemi Pass?", ko:"개미고개에서 한 일은 무엇일까요?" },
-        opts:{ en:["Slowed the North Korean advance","Stopped a Japanese landing","Trained independence fighters"], ko:["북한군의 남진을 늦추는 지연전","왜군 상륙 저지","독립군 훈련"] }, answer:0 } ] }
+      { q:{ en:"Why is Jeonui Choosu called 'King's Water'?", ko:"전의초수가 '왕의 물'로 불리는 이유는?" },
+        opts:{ en:["It was used to treat King Sejong's eye disease (correct)","A king dug the well himself","It is inside the palace"], ko:["세종대왕의 눈병 치료에 사용됨(정답)","왕이 직접 파낸 우물","궁궐 안에 있어서"] }, answer:0 } ] },
+
+  { id:"bieam", bonus:true, name:{ en:"Bieam Temple", ko:"비암사" },
+    info:{
+      en:"An old temple where a national treasure, the Seated Amitabha Buddha Stone Statue of the Gyeyumyeong Jeon Clan, was found. It was left as an offering by Baekje refugees praying for the dead.",
+      ko:"백제 유민들이 명복을 빌며 남긴 국보 '계유명전씨아미타불비상'이 발견된 고찰이야." },
+    quizzes:[
+      { q:{ en:"Which national treasure was found at Bieam Temple?", ko:"비암사에서 발견된 국보 문화유산은?" },
+        opts:{ en:["Gyeyumyeong Jeon Clan Amitabha Buddha statue (correct)","Dabotap Pagoda","Hunminjeongeum Haerye"], ko:["계유명전씨아미타불비상(정답)","다보탑","훈민정음 해례본"] }, answer:0 } ] },
+
+  { id:"gaemi", bonus:true, name:{ en:"Gaemi Pass", ko:"개미고개" },
+    info:{
+      en:"A battle site during the Korean War. In July 1950, fierce defensive fighting took place here. Today it is a memorial park.",
+      ko:"1950년 7월, 6·25 전쟁 당시 치열한 방어 전투가 벌어졌던 격전지 및 추모 공원이야." },
+    quizzes:[
+      { q:{ en:"Which historical event took place at Gaemi Pass?", ko:"개미고개 전투가 일어난 역사적 사건은?" },
+        opts:{ en:["Imjin War","March 1st Movement","Korean War (correct)"], ko:["임진왜란","3·1운동","6·25 전쟁(정답)"] }, answer:2 } ] }
 ];
 
+const REQUIRED_IDS = PLACES.filter(p => p.required).map(p => p.id);
 const chat = document.getElementById('chat');
 const scoreLine = document.getElementById('scoreLine');
 const subtitle = document.getElementById('subtitle');
 let lang = null;
 let score = 0;
+let visited = new Set();
+let completeShown = false;
 
 function addMsg(text, who){
   const d = document.createElement('div');
@@ -182,6 +202,8 @@ function startChat(l){
   lang = l;
   document.documentElement.lang = l === 'ko' ? 'ko' : 'en';
   score = 0;
+  visited = new Set();
+  completeShown = false;
   chat.innerHTML = '';
   subtitle.textContent = UI[lang].subtitle;
   scoreLine.textContent = UI[lang].score(score);
@@ -208,8 +230,17 @@ function startPlace(place){
   askQuiz(place, 0);
 }
 
+function finishPlace(place){
+  visited.add(place.id);
+  if (!completeShown && REQUIRED_IDS.every(id => visited.has(id))){
+    completeShown = true;
+    addMsg(UI[lang].complete, 'bot');
+  }
+}
+
 function askQuiz(place, idx){
   if (idx >= place.quizzes.length){
+    finishPlace(place);
     addMsg(UI[lang].done, 'bot');
     showMenu();
     return;
